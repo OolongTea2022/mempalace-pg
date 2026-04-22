@@ -9,6 +9,10 @@ import os
 import re
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 # ── Input validation ──────────────────────────────────────────────────────────
 # Shared sanitizers for wing/room/entity names. Prevents path traversal,
@@ -84,6 +88,8 @@ def sanitize_content(value: str, max_length: int = 100_000) -> str:
 
 DEFAULT_PALACE_PATH = os.path.expanduser("~/.mempalace/palace")
 DEFAULT_COLLECTION_NAME = "mempalace_drawers"
+DEFAULT_BACKEND = "chroma"
+DEFAULT_PG_SCHEMA = "public"
 
 DEFAULT_TOPIC_WINGS = [
     "emotions",
@@ -177,6 +183,30 @@ class MempalaceConfig:
         return self._file_config.get("collection_name", DEFAULT_COLLECTION_NAME)
 
     @property
+    def backend_name(self):
+        """Storage backend name (e.g. chroma, pgvector)."""
+        env_val = os.environ.get("MEMPALACE_BACKEND")
+        if env_val:
+            return env_val.strip().lower()
+        return str(self._file_config.get("backend", DEFAULT_BACKEND)).strip().lower()
+
+    @property
+    def pg_dsn(self):
+        """PostgreSQL DSN for pgvector backend."""
+        env_val = os.environ.get("MEMPALACE_PG_DSN")
+        if env_val:
+            return env_val
+        return self._file_config.get("pg_dsn", "")
+
+    @property
+    def pg_schema(self):
+        """PostgreSQL schema used by pgvector backend."""
+        env_val = os.environ.get("MEMPALACE_PG_SCHEMA")
+        if env_val:
+            return env_val
+        return self._file_config.get("pg_schema", DEFAULT_PG_SCHEMA)
+
+    @property
     def people_map(self):
         """Mapping of name variants to canonical names."""
         if self._people_map_file.exists():
@@ -266,6 +296,7 @@ class MempalaceConfig:
             default_config = {
                 "palace_path": DEFAULT_PALACE_PATH,
                 "collection_name": DEFAULT_COLLECTION_NAME,
+                "backend": DEFAULT_BACKEND,
                 "topic_wings": DEFAULT_TOPIC_WINGS,
                 "hall_keywords": DEFAULT_HALL_KEYWORDS,
             }

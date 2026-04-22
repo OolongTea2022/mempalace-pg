@@ -29,6 +29,7 @@ from .base import (
     UnsupportedFilterError,
 )
 from .chroma import ChromaBackend, ChromaCollection
+from .pgvector import PgvectorBackend
 from .registry import (
     available_backends,
     get_backend,
@@ -53,6 +54,7 @@ __all__ = [
     "PalaceNotFoundError",
     "PalaceRef",
     "QueryResult",
+    "PgvectorBackend",
     "UnsupportedFilterError",
     "available_backends",
     "get_backend",

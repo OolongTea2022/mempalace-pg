@@ -12,7 +12,6 @@ mempal.yaml
 
 # Environment
 .env
-.env.*
 
 # OS
 .DS_Store
@@ -36,3 +35,7 @@ venv/
 
 # ChromaDB local data
 *.sqlite3-journal
+
+# Local MemPalace test/demo artifacts
+.test_palace_demo/
+*.palace/

@@ -9,7 +9,8 @@ import hashlib
 import os
 import re
 
-from .backends.chroma import ChromaBackend
+from .backends import PalaceRef, get_backend, resolve_backend_for_palace
+from .config import MempalaceConfig
 
 SKIP_DIRS = {
     ".git",
@@ -37,8 +38,6 @@ SKIP_DIRS = {
     "target",
 }
 
-_DEFAULT_BACKEND = ChromaBackend()
-
 # Schema version for drawer normalization. Bump when the normalization
 # pipeline changes in a way that existing drawers should be rebuilt to pick up
 # (e.g., new noise-stripping rules). `file_already_mined` treats drawers with
@@ -56,8 +55,17 @@ def get_collection(
     create: bool = True,
 ):
     """Get the palace collection through the backend layer."""
-    return _DEFAULT_BACKEND.get_collection(
-        palace_path,
+    cfg = MempalaceConfig()
+    backend_name = resolve_backend_for_palace(
+        config_value=cfg.backend_name,
+        env_value=os.environ.get("MEMPALACE_BACKEND"),
+        palace_path=palace_path,
+        default="chroma",
+    )
+    backend = get_backend(backend_name)
+    palace_ref = PalaceRef(id=palace_path, local_path=palace_path)
+    return backend.get_collection(
+        palace=palace_ref,
         collection_name=collection_name,
         create=create,
     )

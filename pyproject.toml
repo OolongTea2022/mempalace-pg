@@ -28,6 +28,9 @@ classifiers = [
 ]
 dependencies = [
     "chromadb>=1.5.4,<2",
+    "pgvector>=0.3.6,<1",
+    "psycopg[binary]>=3.2.1,<4",
+    "python-dotenv>=1.0.1,<2",
     "pyyaml>=6.0,<7",
 ]
 
@@ -42,6 +45,7 @@ mempalace-mcp = "mempalace.mcp_server:main"
 
 [project.entry-points."mempalace.backends"]
 chroma = "mempalace.backends.chroma:ChromaBackend"
+pgvector = "mempalace.backends.pgvector:PgvectorBackend"
 
 # RFC 002 source-adapter entry-point group. Core publishes no first-party
 # adapters under this group yet; ``miner.py`` and ``convo_miner.py`` migrate
